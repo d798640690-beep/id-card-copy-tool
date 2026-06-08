@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <title>证件扫描助手</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">ID</span>
+          <div>
+            <h1>证件扫描助手</h1>
+            <p>本地处理，不上传照片</p>
+          </div>
+        </div>
+        <button id="resetButton" class="button button-quiet" type="button" hidden>
+          重新开始
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <ol class="stepper" aria-label="处理进度">
+        <li class="step is-active" data-step="1">
+          <span>1</span>
+          <strong>添加照片</strong>
+        </li>
+        <li class="step" data-step="2">
+          <span>2</span>
+          <strong>调整证件</strong>
+        </li>
+        <li class="step" data-step="3">
+          <span>3</span>
+          <strong>导出打印</strong>
+        </li>
+      </ol>
+
+      <section id="captureView" class="view">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">身份证正反面</p>
+            <h2>添加清晰、完整的证件照片</h2>
+          </div>
+            <p>从手机相册选择已拍好的照片。平放证件，避免反光和遮挡。</p>
+        </div>
+
+        <div class="upload-grid">
+          <article class="upload-card" data-side="front">
+            <div class="upload-preview">
+              <canvas id="frontThumb" aria-label="身份证正面预览"></canvas>
+              <div class="upload-placeholder">
+                <span class="card-outline" aria-hidden="true"></span>
+                <strong>身份证人像面</strong>
+                <small>从相册选择 JPG、PNG、HEIC*</small>
+              </div>
+            </div>
+            <div class="upload-actions">
+              <label class="button button-primary" for="frontInput">选择人像面</label>
+              <button class="button button-secondary edit-side" type="button" data-side="front" hidden>
+                调整边缘
+              </button>
+            </div>
+            <input
+              id="frontInput"
+              type="file"
+              accept="image/jpeg,image/png,image/heic,image/heif"
+              hidden
+            />
+          </article>
+
+          <article class="upload-card" data-side="back">
+            <div class="upload-preview">
+              <canvas id="backThumb" aria-label="身份证反面预览"></canvas>
+              <div class="upload-placeholder">
+                <span class="card-outline card-outline-back" aria-hidden="true"></span>
+                <strong>身份证国徽面</strong>
+                <small>从相册选择 JPG、PNG、HEIC*</small>
+              </div>
+            </div>
+            <div class="upload-actions">
+              <label class="button button-primary" for="backInput">选择国徽面</label>
+              <button class="button button-secondary edit-side" type="button" data-side="back" hidden>
+                调整边缘
+              </button>
+            </div>
+            <input
+              id="backInput"
+              type="file"
+              accept="image/jpeg,image/png,image/heic,image/heif"
+              hidden
+            />
+          </article>
+        </div>
+
+        <div class="action-bar">
+          <div class="status-copy">
+            <strong id="captureStatus">请先添加身份证正反面</strong>
+            <span>照片仅保留在当前浏览器页面中</span>
+          </div>
+          <button id="generateButton" class="button button-primary button-large" type="button" disabled>
+            生成打印预览
+          </button>
+        </div>
+      </section>
+
+      <section id="previewView" class="view" hidden>
+        <div class="section-heading preview-heading">
+          <div>
+            <p class="eyebrow">A4 打印预览</p>
+            <h2>证件已按真实尺寸排版</h2>
+          </div>
+          <button id="backButton" class="button button-secondary" type="button">返回调整</button>
+        </div>
+
+        <div class="preview-layout">
+          <div class="paper-stage">
+            <canvas id="paperPreview" aria-label="A4 PDF 排版预览"></canvas>
+          </div>
+          <aside class="export-panel">
+            <div class="export-summary">
+              <span class="success-mark" aria-hidden="true">✓</span>
+              <div>
+                <strong>排版完成</strong>
+                <p>身份证尺寸 85.60 × 53.98 mm</p>
+              </div>
+            </div>
+            <dl class="print-specs">
+              <div><dt>纸张</dt><dd>A4 纵向</dd></div>
+              <div><dt>布局</dt><dd>正反面纵向排列</dd></div>
+              <div><dt>处理</dt><dd>浏览器本地完成</dd></div>
+            </dl>
+            <button id="downloadButton" class="button button-primary button-large" type="button">
+              保存 PDF
+            </button>
+            <button id="shareButton" class="button button-secondary button-large" type="button">
+              分享 PDF
+            </button>
+            <button id="printButton" class="button button-secondary button-large" type="button">
+              打印
+            </button>
+            <p class="print-note">打印时请选择“实际大小”或“100%”，不要选择“适合页面”。</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="cropDialog" class="crop-dialog">
+      <div class="crop-header">
+        <div>
+          <p class="eyebrow">调整证件边缘</p>
+          <h2 id="cropTitle">身份证人像面</h2>
+        </div>
+        <button id="closeCropButton" class="icon-button" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="cropStage" class="crop-stage">
+        <canvas id="cropCanvas"></canvas>
+        <canvas id="magnifierCanvas" class="magnifier-canvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="crop-help">
+        <span>拖动四个黄色角标贴合身份证四角；拖边线可做整体微调</span>
+        <button id="resetCropButton" class="button button-quiet" type="button">重置边框</button>
+      </div>
+      <div class="crop-footer">
+        <button id="cancelCropButton" class="button button-secondary" type="button">取消</button>
+        <button id="confirmCropButton" class="button button-primary" type="button">确认裁切</button>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./vendor/jspdf.umd.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
